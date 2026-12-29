@@ -1,14 +1,18 @@
 "use strict";
 
-import { RuleTester } from "eslint";
+import { Linter, RuleTester } from "eslint";
 import { ClientComponents as rule } from "./use-client";
 
+const parserOptions = {
+  ecmaVersion: 6,
+  sourceType: "module",
+  ecmaFeatures: { jsx: true },
+} as const;
+
 const ruleTester = new RuleTester({
-  parserOptions: {
-    ecmaVersion: 6,
-    sourceType: "module",
-    ecmaFeatures: { jsx: true },
-  },
+  ...(parseInt(Linter.version, 10) >= 9
+    ? { languageOptions: { parserOptions } }
+    : { parserOptions }),
   settings: {
     react: {
       version: "18.2.0",

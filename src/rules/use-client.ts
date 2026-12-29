@@ -73,7 +73,9 @@ const create = Components.detect(
     let hasReported = false;
     const instances = [];
     let isClientComponent = false;
-    const sourceCode = context.getSourceCode();
+    const sourceCode = context.sourceCode ?? context.getSourceCode();
+    const getScope = (node: Node) =>
+      sourceCode.getScope?.(node) ?? context.getScope();
     const options = (context.options?.[0] || {}) as Options[0];
 
     let parentNode: Program;
@@ -132,7 +134,7 @@ const create = Components.detect(
         }
 
         parentNode = node;
-        const scope = context.getScope();
+        const scope = getScope(node);
         // Collect undeclared variables (ie, used global variables)
         scope.through.forEach((reference) => {
           undeclaredReferences.add(reference.identifier.name);
@@ -185,7 +187,7 @@ const create = Components.detect(
         if (
           isClientOnlyHook(name) &&
           // Is in a function...
-          context.getScope().type === "function" &&
+          getScope(expression).type === "function" &&
           // But only if that function is a component
           Boolean(util.getParentComponent(expression))
         ) {
@@ -207,7 +209,7 @@ const create = Components.detect(
         // }
         // @ts-expect-error
         const name = node.object.name;
-        const scopeType = context.getScope().type;
+        const scopeType = getScope(node).type;
         if (
           undeclaredReferences.has(name) &&
           browserOnlyGlobals.has(name) &&
@@ -239,7 +241,7 @@ const create = Components.detect(
       },
       // @ts-expect-error
       JSXOpeningElement(node: JSXOpeningElement) {
-        const scope = context.getScope();
+        const scope = getScope(node);
         const fnsInScope: string[] = [];
         scope.variables.forEach((variable) => {
           variable.defs.forEach((def) => {
